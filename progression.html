@@ -84,7 +84,8 @@ main{max-width:1180px;margin:0 auto;padding:40px 40px 56px;display:flex;flex-dir
 .step-crew{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:14px;min-height:34px}
 .crew-av{position:relative;width:32px;height:32px;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,80,.14);background:var(--ms-cream-200);transition:transform .25s var(--ease)}
 .crew-av:hover{transform:translateY(-4px) scale(1.12);z-index:3}
-.crew-av img{width:100%;height:100%;object-fit:cover;display:block}
+.crew-av{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--ms-navy)}
+.crew-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .step-count{margin-top:10px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#8A8AA8}
 
 /* ── L'ÉQUIPE ───────────────────────────────────────────────────────── */
@@ -110,8 +111,8 @@ main{max-width:1180px;margin:0 auto;padding:40px 40px 56px;display:flex;flex-dir
 .tchip i{font-style:normal;font-size:13px}
 .team-rank{font-family:var(--mono);font-size:14px;font-weight:700;color:#8A8AA8}
 .team-who{display:flex;align-items:center;gap:13px;min-width:0}
-.team-thumb{width:40px;height:40px;border-radius:13px;overflow:hidden;flex-shrink:0;background:var(--ms-cream-200);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--ms-navy)}
-.team-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.team-thumb{position:relative;width:40px;height:40px;border-radius:13px;overflow:hidden;flex-shrink:0;background:var(--ms-cream-200);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--ms-navy)}
+.team-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .team-name{font-size:16px;font-weight:600;letter-spacing:-.02em}
 .team-role{font-size:12px;color:#6E6E92;font-weight:300}
 .team-bar{display:block;height:8px;border-radius:999px;background:var(--ms-cream-200);overflow:hidden}
@@ -563,8 +564,11 @@ function animateCount(el, target) {
       '<div class="rail-steps">' + levels.map(function (lv, i) {
         var crew = people.filter(function (p) { return p.level === lv.n; });
         var avs = crew.map(function (p) {
-          return '<span class="crew-av" title="' + esc(p.name) + '">' +
-            '<img src="' + esc(photoOf(p)) + '" alt="' + esc(p.name) + '"></span>';
+          /* Les initiales restent dessous : un arrivant sans photo
+             s'affiche proprement au lieu d'une image cassee. */
+          return '<span class="crew-av" title="' + esc(p.name) + '">' + esc(initials(p.name)) +
+            '<img src="' + esc(photoOf(p)) + '" alt="' + esc(p.name) +
+            '" onerror="this.remove()"></span>';
         }).join('');
         /* Une marche vide n'est pas « à venir » quand toute l'équipe l'a
            déjà dépassée : elle est derrière nous. */
@@ -636,7 +640,9 @@ function animateCount(el, target) {
           '<div class="team-row">' +
             '<div class="team-rank">' + (i < 9 ? '0' : '') + (i + 1) + '</div>' +
             '<div class="team-who">' +
-              '<span class="team-thumb"><img src="' + esc(photoOf(p)) + '" alt="' + esc(p.name) + '"></span>' +
+              '<span class="team-thumb">' + esc(initials(p.name)) +
+              '<img src="' + esc(photoOf(p)) + '" alt="' + esc(p.name) +
+              '" onerror="this.remove()"></span>' +
               '<span><span class="team-name">' + esc(p.name) +
               '<span class="team-chev" aria-hidden="true">▸</span></span>' +
               '<span class="team-role">' + esc(ROLES[p.id] || '') + '</span></span>' +
