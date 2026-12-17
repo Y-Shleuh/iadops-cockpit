@@ -49,6 +49,10 @@
 .crew-av:hover{transform:translateY(-4px) scale(1.12);z-index:3}
 .crew-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .step-count{margin-top:10px;font-family:var(--f-t);font-size:10px;letter-spacing:.16em;color:var(--fg3)}
+.rail-wait{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:28px;padding-top:18px;border-top:1px solid var(--line)}
+.rail-wait-tag{font-family:var(--f-t);font-size:10px;letter-spacing:.16em;color:var(--fg3)}
+.rail-wait .crew-av{width:28px;height:28px;font-size:10px}
+.rail-wait-n{font-size:13px;color:var(--fg2);font-weight:300}
 
 /* ── L'ÉQUIPE ───────────────────────────────────────────────────────── */
 .team-layout{display:grid;grid-template-columns:1fr 268px;gap:20px;align-items:start}
@@ -512,10 +516,12 @@ function initials(name) {
             '<img src="' + esc(photoOf(p)) + '" alt="' + esc(p.name) +
             '" onerror="this.remove()"></span>';
         }).join('');
-        /* Une marche vide n'est pas « à venir » quand toute l'équipe l'a
-           déjà dépassée : elle est derrière nous. */
+        /* Une marche vide n'est « franchie » que si toute l'équipe l'a
+           passée. Si quelqu'un est encore en deçà, on ne l'affirme pas :
+           elle est derrière les uns et devant les autres. */
+        var tous = people.every(function (q) { return q.level >= lv.n; });
         var count = crew.length ? crew.length + ' ADOPS'
-          : (lv.n < reached ? 'FRANCHIE' : 'À VENIR');
+          : (tous ? 'FRANCHIE' : (lv.n < reached ? '—' : 'À VENIR'));
         return '<div class="step">' +
           '<span class="step-dot" style="background:' + esc(stepCol(lv.n)) + '">' + lv.n + '</span>' +
           '<span class="step-name">' + esc(lv.name) + '</span>' +
@@ -523,7 +529,19 @@ function initials(name) {
           '<span class="step-crew">' + avs + '</span>' +
           '<span class="step-count">' + count + '</span>' +
           '</div>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' +
+      (function () {
+        /* Sans trophee, on n'est sur aucune marche : on est au depart. */
+        var zero = people.filter(function (q) { return !(q.level >= 1); });
+        if (!zero.length) return '';
+        return '<div class="rail-wait"><span class="rail-wait-tag">AU DÉPART</span>' +
+          zero.map(function (q) {
+            return '<span class="crew-av" title="' + esc(q.name) + '">' + esc(initials(q.name)) +
+              '<img src="' + esc(photoOf(q)) + '" alt="' + esc(q.name) +
+              '" onerror="this.remove()"></span>' +
+              '<span class="rail-wait-n">' + esc(q.name) + '</span>';
+          }).join('') + '</div>';
+      })();
 
     /* ── L'équipe ─────────────────────────────────────────────────────── */
     /* Les trophées exigés par chaque marche, d'après le barème. */
@@ -556,8 +574,12 @@ function initials(name) {
     team.innerHTML =
       '<div class="team-hrow"><div>#</div><div>ADOPS</div><div>PROCHAINE MARCHE</div><div>MARCHE</div><div style="text-align:right">TOTAL</div></div>' +
       ranked.map(function (p, i) {
+        /* Sans trophee, la marche 1 n'est pas franchie : on n'affiche pas
+           « Initie », qui se merite. Neutre, et hors de la rampe. */
+        var neuf = !(p.level >= 1);
         var lv = levels[p.level - 1] || levels[0];
-        var col = stepCol(lv.n);
+        var col = neuf ? 'var(--fg3)' : stepCol(lv.n);
+        var marche = neuf ? 'Nouveau' : lv.name;
 
         var ns = nextStep(p);
         var pct = ns ? Math.round((ns.held / ns.total) * 100) : 100;
@@ -589,7 +611,7 @@ function initials(name) {
               '<span class="team-role">' + esc(ROLES[p.id] || '') + '</span></span>' +
             '</div>' +
             '<div class="team-next"><span class="team-bar"><i style="width:' + pct + '%;background:' + esc(col) + '"></i></span>' + miss + '</div>' +
-            '<div><span class="team-step" style="background:' + esc(col) + '">' + esc(lv.name) + '</span></div>' +
+            '<div><span class="team-step" style="background:' + esc(col) + '">' + esc(marche) + '</span></div>' +
             '<div class="team-cups">' + p.badges.length + '<span>/ ' + total + '</span></div>' +
           '</div>' +
           '</summary><div class="trow-chips">' + chips + '</div></details>';
@@ -634,6 +656,27 @@ function initials(name) {
     var res = await fetch('iadops-data.json');
     if (!res.ok) throw new Error('fetch');
     DATA = await res.json();
+
+    /* Les arrivants que le cockpit n'exporte pas encore. iadops-data.json
+       est regenere hors du depot : on ne peut pas les y ecrire. Le fichier
+       est optionnel, et l'export fait toujours foi sur un meme id. */
+    try {
+      var xr = await fetch('equipe-extra.json');
+      if (xr.ok) {
+        var extra = await xr.json();
+        var connus = {};
+        DATA.classement.people.forEach(function (q) { connus[q.id] = 1; });
+        (extra.people || []).forEach(function (q) {
+          if (!q || !q.id || connus[q.id]) return;
+          if (q.role) ROLES[q.id] = q.role;
+          DATA.classement.people.push({
+            id: q.id, name: q.name, badges: q.badges || [],
+            level: q.level || 0, levelName: q.levelName || 'Nouveau'
+          });
+        });
+      }
+    } catch (e) { /* sans effet : on affiche l'equipe exportee seule */ }
+
     paint();
   } catch (e) {
     var msg = '<div class="loading">Données indisponibles — rechargez la page.</div>';

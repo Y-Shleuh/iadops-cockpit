@@ -1,0 +1,21 @@
+{
+  "_lisezmoi": "Personnes qui ne sont pas encore dans iadops-data.json. Ce fichier-la est regenere hors du depot par le cockpit : tout ce qu'on y ecrit a la main est ecrase au prochain export. On les tient donc ici. La fusion se fait a la lecture, dans progression.html : une personne dont l'id figure deja dans l'export est ignoree ici, l'export fait foi. Des qu'une personne apparait dans l'export, retirer son entree de ce fichier.",
+  "people": [
+    {
+      "id": "p-sofia",
+      "name": "Sofia Boudmagh",
+      "role": "Operations Partner",
+      "badges": [],
+      "level": 0,
+      "levelName": "Nouveau"
+    },
+    {
+      "id": "p-zakaria",
+      "name": "Zakaria Bahoui",
+      "role": "Operations Partner",
+      "badges": [],
+      "level": 0,
+      "levelName": "Nouveau"
+    }
+  ]
+}

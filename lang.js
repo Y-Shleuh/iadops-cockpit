@@ -107,6 +107,8 @@ const D = {
   'MARCHES': 'STEPS',
   'MARCHE': 'STEP',
   'PROCHAINE MARCHE': 'NEXT STEP',
+  'Nouveau': 'New',
+  'AU DÉPART': 'AT THE START',
   'FRANCHIE': 'CLEARED',
   'À VENIR': 'UPCOMING',
   'trophée': 'trophy',
