@@ -454,7 +454,7 @@ function renderFilters() {
     const actif = filtre === d.id;
     const cls = 'filter' + (d.dot ? ' st-' + d.id : '') + (actif ? ' on' : '');
     const dot = d.dot ? '<i></i>' : '';
-    return `<button type="button" class="${cls}" data-f="${d.id}" aria-pressed="${actif}">${dot}${d.mot} ${compte[d.id]}</button>`;
+    return `<button type="button" class="${cls}" data-f="${d.id}" aria-pressed="${actif}">${dot}<span>${d.mot}</span> ${compte[d.id]}</button>`;
   }).join('');
 
   document.querySelectorAll('#filters .filter').forEach(b => {

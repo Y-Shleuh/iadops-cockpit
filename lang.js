@@ -28,6 +28,110 @@ const D = {
   "Piloter, itérer, généraliser — les mêmes skills pour toute l'équipe.": 'Pilot, iterate, scale — the same skills for the whole team.',
   'AUTOMATISER': 'AUTOMATE',
   'Du brief au bilan': 'From brief to wrap-up',
+
+  // ── CHARTE 2026 · coque refondue ──────────────────────────────────
+  // Bandeau defilant
+  'Fiabiliser': 'Make reliable',
+  'Standardiser': 'Standardize',
+  'Automatiser': 'Automate',
+  'Réinvestir': 'Reinvest',
+
+  // Accueil
+  'grâce à': 'with',
+  "l'IA": 'AI',
+  "Chaque tâche répétitive du quotidien — set-up, contrôle qualité, rapport, bilan — devient un skill fiable, partagé et réutilisable par toute l'équipe.":
+    'Every repetitive daily task — set-up, quality control, reporting, wrap-up — becomes a reliable skill, shared and reusable across the whole team.',
+  'Voir la progression': 'See the progress',
+  'Sujets en production': 'Topics in production',
+  'généralisés': 'scaled',
+  'en adoption': 'in adoption',
+  'sujets,': 'topics,',
+  'états': 'states',
+  'Mis à jour automatiquement': 'Updated automatically',
+  "Libérer du temps d'expertise,": 'Free up expert time,',
+  'pas en faire plus': 'not just do more',
+  "Le but n'est pas de faire plus vite pour faire plus. Le temps gagné est réinvesti en qualité, en conseil et en stratégie pour nos clients.":
+    'The goal is not to go faster in order to do more. The time saved is reinvested in quality, advice and strategy for our clients.',
+  'Un contrôle qualité systématique et des livrables homogènes, quel que soit le compte.':
+    'Systematic quality control and consistent deliverables, whatever the account.',
+  'Socle partagé': 'Shared foundation',
+  'Rapports, bilans, set-up et QA produits via Claude, puis versés au catalogue.':
+    'Reports, wrap-ups, set-up and QA produced with Claude, then added to the catalogue.',
+  'Le temps gagné revient là où il compte : la qualité, le conseil et la stratégie.':
+    'The time saved goes back where it counts: quality, advice and strategy.',
+  'requêtes cumulées, en milliers': 'cumulative requests, in thousands',
+  'Équipe': 'Team',
+  'déjà généralisés': 'already scaled',
+  'En production': 'In production',
+  'Piloté par le cockpit': 'Driven by the cockpit',
+  "Cinq sujets en construction gravitent autour : réception du brief client, du brief créa, envoi à Adcontent et création auto du projet LCM.":
+    'Five topics under construction revolve around it: receiving the client brief and the creative brief, sending to Adcontent, and auto-creating the LCM project.',
+
+  // Progression AdOps
+  'ADOPS EN PISTE': 'ADOPS ON TRACK',
+  'TROPHÉES': 'TROPHIES',
+  'La barre mesure la marche suivante, pas le total — les marches sont séquentielles':
+    'The bar measures the next step, not the total — steps are sequential',
+  "Arrivée récemment dans l'équipe, déjà 13 trophées au compteur — une montée en puissance remarquable dès les premières semaines.":
+    'Recently joined the team, already 13 trophies on the board — a remarkable ramp-up in the very first weeks.',
+  'Fait remonter les cas réels des comptes pour que les skills collent au quotidien des équipes.':
+    "Brings up real cases from the accounts so the skills match the teams' daily work.",
+
+  // Optimisation Claude
+  'Tendance août :': 'August trend:',
+  'Travaille avec': 'Work with',
+  'en lead.': 'as lead.',
+  'Sonnet en sidekick': 'Sonnet as sidekick',
+  'et délègue le mécanique.': 'and delegate the mechanical work.',
+  "Mémorise la règle pour qu'elle s'applique": 'Save the rule so it applies',
+  'par défaut': 'by default',
+  'Méthode Devin Fusion —': 'Devin Fusion method —',
+
+  // L'actu
+  "L'actu de l'équipe": 'Team news',
+  'De la plus récente à la plus ancienne': 'From the most recent to the oldest',
+
+  // Compteurs et libelles rendus par le JS
+  'sujets suivis': 'topics tracked',
+  'familles': 'families',
+  'chantiers': 'tracks',
+  'Quatre familles,': 'Four families,',
+  'onze chantiers': 'eleven tracks',
+  'Familles': 'Families',
+  'ROI & mesure': 'ROI & measurement',
+  'MAM, cockpits & pilotage': 'MAM, cockpits & steering',
+  "Lire l'actu": 'Read the news',
+  'Cumul S2': 'H2 to date',
+
+  // Progression AdOps · marches
+  'MARCHES': 'STEPS',
+  'MARCHE': 'STEP',
+  'PROCHAINE MARCHE': 'NEXT STEP',
+  'FRANCHIE': 'CLEARED',
+  'À VENIR': 'UPCOMING',
+  'trophée': 'trophy',
+
+  // Optimisation · filtres
+  'TOUS': 'ALL',
+  'À CORRIGER': 'TO FIX',
+  'À SURVEILLER': 'TO WATCH',
+  'BON CALIBRAGE': 'WELL CALIBRATED',
+
+  // L'actu · dates
+  'SEMAINE EN COURS': 'CURRENT WEEK',
+  'Édition du': 'Edition of',
+  'éditions': 'editions',
+  'mois': 'months',
+  'Lun.': 'Mon.',
+  'janvier': 'January', 'février': 'February', 'mars': 'March', 'avril': 'April',
+  'mai': 'May', 'juin': 'June', 'juillet': 'July', 'août': 'August',
+  'septembre': 'September', 'octobre': 'October', 'novembre': 'November',
+  'décembre': 'December', 'Autres': 'Others',
+  // Abreviations telles que le cockpit les ecrit dans les libelles d'edition
+  'janv.': 'Jan.', 'févr.': 'Feb.', 'avr.': 'Apr.', 'juil.': 'Jul.',
+  'sept.': 'Sep.', 'oct.': 'Oct.', 'nov.': 'Nov.', 'déc.': 'Dec.',
+  'janv': 'Jan', 'févr': 'Feb', 'avr': 'Apr', 'juil': 'Jul',
+  'sept': 'Sep', 'oct': 'Oct', 'nov': 'Nov', 'déc': 'Dec',
   'Rapports, bilans, set-up et QA produits via Claude.': 'Reports, wrap-ups, set-up and QA produced via Claude.',
   'RÉINVESTIR': 'REINVEST',
   'Du temps pour le client': 'Time for the client',
@@ -899,9 +1003,16 @@ function applyLang(target) {
           translated = D[key.slice(sp + 1)];
         }
       }
+      if (translated === undefined && !prefix) {
+        // Compteurs rendus par le JS : "41 sujets," → préfixe "41 ", clé "sujets,".
+        const num = key.match(/^([0-9][0-9  .,]*) (.+)$/);
+        if (num) { prefix = num[1] + ' '; translated = D[num[2]]; }
+      }
       if (translated !== undefined) {
         if (!saved.has(node)) saved.set(node, raw);
-        node.textContent = prefix + translated;
+        // Les espaces de bord sont conservés : un fragment en ligne (« grâce à »
+        // suivi d'un span) se collerait sinon à son voisin une fois traduit.
+        node.textContent = raw.match(/^\s*/)[0] + prefix + translated + raw.match(/\s*$/)[0];
       }
     } else {
       if (saved.has(node)) {

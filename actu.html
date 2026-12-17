@@ -286,9 +286,9 @@ function inkHerite() {
     groupes.forEach(function (g) { g.editions.reverse(); });
 
     var pill = document.getElementById('hero-edition');
-    if (pill) pill.textContent = 'Édition du ' + courante.label;
+    if (pill) pill.innerHTML = '<span>Édition du</span> ' + esc(courante.label);
     var meta = document.getElementById('som-meta');
-    if (meta) meta.textContent = editions.length + ' éditions · ' + groupes.length + ' mois';
+    if (meta) meta.innerHTML = '<span>' + editions.length + ' éditions</span> · <span>' + groupes.length + ' mois</span>';
 
     function nomMois(g) {
       return g.mois === -1 ? 'Autres' : MOIS[g.mois][1];
@@ -306,7 +306,7 @@ function inkHerite() {
         var now = e.id === courante.id;
         return '<section class="edition' + (now ? ' is-now' : '') + '" id="sem-' + esc(e.id) + '">' +
           '<div class="edition-head">' +
-            '<h2>Lun. ' + esc(e.label) + '</h2>' +
+            '<h2><span>Lun.</span> ' + esc(e.label) + '</h2>' +
             (now ? '<span class="edition-flag">SEMAINE EN COURS</span>' : '') +
           '</div>' +
           '<div class="edition-body">' + (e.html || '') + '</div>' +
