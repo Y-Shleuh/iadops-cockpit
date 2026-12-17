@@ -927,22 +927,8 @@ function inject() {
   btn.id = '_lt';
   btn.textContent = lang === 'fr' ? 'EN' : 'FR';
   btn.onclick = toggle;
-  Object.assign(btn.style, {
-    background: 'rgba(255,255,255,.12)',
-    border: '1px solid rgba(255,255,255,.24)',
-    color: '#fff',
-    fontFamily: 'Jost,sans-serif',
-    fontSize: '13px',
-    fontWeight: '600',
-    padding: '6px 15px',
-    borderRadius: '999px',
-    cursor: 'pointer',
-    letterSpacing: '.04em',
-    transition: 'background .15s',
-    flexShrink: '0'
-  });
-  btn.onmouseenter = () => { btn.style.background = 'rgba(255,255,255,.22)'; };
-  btn.onmouseleave = () => { btn.style.background = 'rgba(255,255,255,.12)'; };
+  /* Mise en forme dans theme.css (#_lt) : en dur, le bouton restait blanc
+     sur blanc en theme clair et devenait invisible. */
   nav.appendChild(btn);
 }
 
