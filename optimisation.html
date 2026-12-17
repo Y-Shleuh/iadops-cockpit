@@ -4,180 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
 <title>Optimisation Claude — Cockpit iAdOps</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<script>
+/* Thème posé avant le premier rendu, sinon la page clignote au chargement. */
+(function () {
+  var t; try { t = localStorage.getItem('iadops-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark')
+    t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="stylesheet" href="theme.css">
 <style>
-:root{
-  --ms-navy:#000050;--ms-cream:#F2EEE9;--ms-violet:#5C2EFD;--ms-mint:#00F5BE;
-  --ms-orange:#FF481E;--ms-navy-700:#0A0A6E;--ms-violet-700:#4A1FE0;
-  --ms-violet-100:#E4E1FE;--ms-mint-700:#00C99C;--ms-mint-100:#D6FCF1;
-  --ms-cream-200:#E7E2DA;--ms-cream-300:#DAD4C9;
-  --ms-deep:#00002E;--ms-ink-dim:#A9A9E0;--ms-ink-soft:#C9C9EC;
-  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --ease:cubic-bezier(.2,.8,.2,1);
-  /* Séries de modèles — jeu validé (bande de clarté, chroma, daltonisme,
-     contraste) sur le fond crème. Chaque segment porte aussi son libellé. */
-  --c-sonnet:#5C2EFD;--c-opus:#FF481E;--c-haiku:#00C99C;--c-fable:#2E7FD6;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Jost',system-ui,sans-serif;background:var(--ms-cream);color:var(--ms-navy);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a{color:var(--ms-violet);text-decoration:none}
-h1,h2,h3,h4,h5,p,li,td,th,span,div,a,button{color:inherit}
+/* Style propre à la page Optimisation. Le socle (jetons, nav, fond, hero,
+   en-têtes de section, pied de page) vit dans theme.css. Les couleurs de
+   séries (modèles Claude) sont posées en inline par paint() : elles viennent
+   de Cockpit.pal().serie et suivent le thème via Cockpit.onTheme. */
 
-/* ── MOTION ─────────────────────────────────────────────────────────── */
-@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes scanline{0%{transform:translateY(0);opacity:0}8%{opacity:.7}100%{transform:translateY(300px);opacity:0}}
-.rise{animation:rise .9s var(--ease) both}
-.rise-1{animation-delay:.08s}.rise-2{animation-delay:.16s}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ── états de calibrage : --st / --st-bg portés par .st-* ───────────── */
+.st-corriger{--st:var(--bad);--st-bg:var(--bad-bg)}
+.st-surveiller{--st:var(--warn);--st-bg:var(--warn-bg)}
+.st-bon{--st:var(--ok);--st-bg:var(--ok-bg)}
 
-/* ── NAV ────────────────────────────────────────────────────────────── */
-.nav{background:var(--ms-deep);padding:13px 40px;display:flex;align-items:center;gap:26px;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(242,238,233,.12)}
-.nav-brand{display:flex;align-items:center;gap:14px;text-decoration:none;flex-shrink:0}
-.nav-brand img{height:22px;width:auto;display:block}
-.nav-sep{width:1px;height:20px;background:#3A3A78;display:block}
-.nav-title{color:#fff;font-size:16px;font-weight:600}
-.nav-links{display:flex;align-items:center;gap:26px;flex-grow:1;flex-wrap:wrap}
-.nav-link{position:relative;color:var(--ms-ink-dim);font-size:15px;font-weight:500;transition:color .25s}
-.nav-link:hover{color:#fff}
-.nav-link::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;background:var(--ms-mint);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
-.nav-link:hover::after,.nav-link.is-active::after{transform:scaleX(1)}
-.nav-link.is-active{color:#fff;font-weight:600}
-.nav-tag{color:var(--ms-mint);font-size:13px;font-weight:600;flex-shrink:0}
-
-/* ── HERO ───────────────────────────────────────────────────────────── */
-.hero{background:var(--ms-navy);color:var(--ms-cream);padding:56px 40px 60px;position:relative;overflow:hidden}
-.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(242,238,233,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(242,238,233,.055) 1px,transparent 1px);background-size:80px 80px}
-.hero-glow{position:absolute;left:-170px;top:-160px;width:480px;height:480px;border-radius:50%;background:var(--ms-violet);filter:blur(140px);opacity:.5}
-.hero-scan{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,245,190,.55),transparent);animation:scanline 7s linear infinite}
-.hero-inner{max-width:1180px;margin:0 auto;position:relative}
-.hero-pill{display:inline-flex;align-items:center;padding:7px 16px;border-radius:999px;background:rgba(0,245,190,.12);border:1px solid rgba(0,245,190,.3);color:var(--ms-mint);font-size:13px;font-weight:600;font-family:var(--mono);letter-spacing:.1em}
-.hero h1{color:#fff;font-size:58px;font-weight:800;line-height:1;margin-top:20px;letter-spacing:-.04em}
-.hero p{font-size:19px;line-height:1.5;color:var(--ms-ink-soft);margin-top:18px;max-width:700px;font-weight:300}
-
-/* ── MAIN ───────────────────────────────────────────────────────────── */
-main{max-width:1180px;margin:0 auto;padding:40px 40px 56px;display:flex;flex-direction:column;gap:40px}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-top:4px solid var(--ms-mint);padding-top:10px;margin-bottom:20px;flex-wrap:wrap}
-.sec-label{color:var(--ms-violet);font-size:13px;font-weight:600;letter-spacing:.1em}
-.sec-meta{color:#6E6E92;font-size:13px}
+/* ── en-têtes de section propres à la page ──────────────────────────── */
+.sec-head{border-top:1px solid var(--line);padding-top:18px;align-items:baseline}
+.sec-label{font-family:var(--f-d);font-weight:600;font-size:30px;line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
 
 /* ── KPI ────────────────────────────────────────────────────────────── */
 .kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.kpi-tile{background:#fff;border:1px solid var(--ms-cream-200);border-radius:22px;padding:24px;transition:transform .4s var(--ease),box-shadow .4s}
-.kpi-tile:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(0,0,80,.1)}
-.kpi-tile.kdark{background:var(--ms-navy);border-color:var(--ms-navy);color:var(--ms-cream)}
-.kpi-tile.kwarn{border-color:rgba(255,72,30,.45)}
-.kpi-value{font-size:48px;font-weight:800;line-height:1;letter-spacing:-.05em}
-.kpi-label{margin-top:12px;font-size:14px;font-weight:500;color:#6E6E92}
-.kdark .kpi-label{color:var(--ms-mint)}
-.kpi-sub{margin-top:6px;font-size:12px;color:#8A8AA8;font-weight:300}
+.kpi-tile{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:24px;transition:transform .4s var(--ease),border-color .3s}
+.kpi-tile:hover{transform:translateY(-8px);border-color:var(--fg3)}
+.kpi-tile.kdark{border-color:var(--second)}
+.kpi-tile.kwarn{border-color:var(--accent)}
+.kpi-value{font-family:var(--f-d);font-size:48px;font-weight:900;line-height:1;letter-spacing:-.04em}
+.kpi-label{margin-top:12px;font-size:14px;font-weight:500;color:var(--fg2)}
+.kdark .kpi-label{color:var(--second)}
+.kpi-sub{margin-top:6px;font-size:12px;color:var(--fg3);font-weight:300}
 .kpi-flag{display:inline-flex;align-items:center;gap:8px}
-.kpi-flag i{width:9px;height:9px;border-radius:50%;background:var(--ms-orange);flex-shrink:0}
+.kpi-flag i{width:9px;height:9px;border-radius:50%;background:var(--accent);flex-shrink:0}
 
 /* ── MIX GLOBAL ─────────────────────────────────────────────────────── */
-.mix-wrap{background:#fff;border:1px solid var(--ms-cream-200);border-radius:24px;padding:28px 30px;margin-top:18px}
-.mix-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#8A8AA8;margin-bottom:18px}
+.mix-wrap{background:var(--surf);border:1px solid var(--line);border-radius:24px;padding:28px 30px;margin-top:18px}
+.mix-lbl{font-family:var(--f-t);font-size:11px;letter-spacing:.14em;color:var(--fg3);margin-bottom:18px}
 .mix-bar{display:flex;height:60px;gap:2px}
-.mix-seg{display:flex;align-items:center;padding-left:18px;font-size:16px;font-weight:700;border-radius:4px;transition:opacity .25s}
+.mix-seg{display:flex;align-items:center;padding-left:18px;font-size:16px;font-weight:700;color:var(--chip-ink);border-radius:4px;transition:opacity .25s}
 .mix-seg:first-child{border-radius:8px 4px 4px 8px}
 .mix-seg:last-child{border-radius:4px 8px 8px 4px}
 .mix-seg:hover{opacity:.85}
 .mix-legend{display:flex;flex-wrap:wrap;gap:26px;margin-top:20px}
-.mix-li{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:#3A3A78}
+.mix-li{display:inline-flex;align-items:center;gap:9px;font-size:14px;color:var(--fg2)}
 .mix-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
-.mix-note{margin-top:18px;padding-top:16px;border-top:1px solid var(--ms-cream-200);font-size:13px;line-height:1.55;color:#6E6E92;font-weight:300}
+.mix-note{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;line-height:1.55;color:var(--fg3);font-weight:300}
 
 /* ── GUIDE ──────────────────────────────────────────────────────────── */
 .guide-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.guide-card{background:#fff;border:1px solid var(--ms-cream-200);border-radius:22px;padding:24px;transition:transform .4s var(--ease),box-shadow .4s}
-.guide-card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(0,0,80,.1)}
+.guide-card{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:24px;transition:transform .4s var(--ease),border-color .3s}
+.guide-card:hover{transform:translateY(-8px);border-color:var(--fg3)}
 .guide-rule{width:36px;height:6px;border-radius:999px}
 .guide-head{display:flex;align-items:baseline;gap:10px;margin-top:20px}
-.guide-badge{font-size:26px;font-weight:700;letter-spacing:-.03em}
-.guide-model{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:18px;color:#6E6E92}
-.guide-usage{margin-top:14px;font-size:14.5px;line-height:1.55;color:#3A3A78;font-weight:300}
+.guide-badge{font-family:var(--f-d);font-size:26px;font-weight:600;letter-spacing:-.02em}
+.guide-model{font-size:16px;color:var(--fg3)}
+.guide-usage{margin-top:14px;font-size:14.5px;line-height:1.55;color:var(--fg2);font-weight:300}
 
 /* ── PAR PERSONNE ───────────────────────────────────────────────────── */
 .filters-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:18px}
 .filters{display:flex;gap:9px;flex-wrap:wrap}
-.trend-key{font-size:12.5px;color:#6E6E92;font-weight:300}
-.filter{cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.08em;height:38px;padding:0 17px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;transition:transform .25s var(--ease),background .25s,color .25s,border-color .25s}
-.filter:hover{transform:translateY(-2px)}
-.filter i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.trend-key{font-size:12.5px;color:var(--fg3);font-weight:300}
+.t-bad{color:var(--bad)}
+.t-ok{color:var(--ok)}
+.t-warn{color:var(--warn)}
+.t-eq{color:var(--fg3)}
+.filter{cursor:pointer;font-family:var(--f-t);font-size:11px;letter-spacing:.08em;height:38px;padding:0 17px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;background:var(--surf);color:var(--fg2);border:1px solid var(--line);transition:transform .25s var(--ease),background .25s,color .25s,border-color .25s}
+.filter:hover{transform:translateY(-2px);border-color:var(--fg3)}
+.filter.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.filter i{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--st)}
 .people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.person-card{border-radius:22px;padding:22px;transition:transform .4s var(--ease),box-shadow .4s}
-.person-card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(0,0,80,.1)}
+.person-card{border-radius:22px;padding:22px;background:var(--surf);border:1.5px solid color-mix(in srgb,var(--st) 45%,transparent);transition:transform .4s var(--ease)}
+.person-card:hover{transform:translateY(-8px)}
 .person-top{display:flex;align-items:center;gap:12px}
 .person-av{width:42px;height:42px;border-radius:14px;object-fit:cover;display:block;flex-shrink:0}
-.person-av-init{width:42px;height:42px;border-radius:14px;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0}
-.person-name{font-size:19px;font-weight:700;letter-spacing:-.025em;flex-grow:1;min-width:0}
-.person-flag{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;white-space:nowrap}
-.person-flag i{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.person-stats{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#6E6E92;margin:10px 0 14px}
+.person-av-init{width:42px;height:42px;border-radius:14px;align-items:center;justify-content:center;color:var(--chip-ink);font-weight:800;font-size:15px;flex-shrink:0}
+.person-name{font-family:var(--f-d);font-size:19px;font-weight:600;letter-spacing:-.015em;flex-grow:1;min-width:0}
+.person-flag{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:999px;font-family:var(--f-t);font-size:9.5px;letter-spacing:.08em;white-space:nowrap;background:var(--st-bg);color:var(--st)}
+.person-flag i{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--st)}
+.person-stats{font-family:var(--f-t);font-size:11px;letter-spacing:.04em;color:var(--fg3);margin:10px 0 14px}
 .model-bar{display:flex;height:24px;gap:2px}
 .model-seg{border-radius:3px;transition:opacity .25s}
 .model-seg:first-child{border-radius:6px 3px 3px 6px}
 .model-seg:last-child{border-radius:3px 6px 6px 3px}
 .model-seg:hover{opacity:.85}
-.mix-text{font-size:13px;margin-top:9px;line-height:1.6}
-.person-prod{font-size:12px;color:#6E6E92;margin-top:4px;font-weight:300}
-.person-conseil{margin-top:12px;padding:10px 13px;border-radius:12px;font-size:13.5px;line-height:1.5}
-.person-trend{border-top:1px solid var(--ms-cream-200);margin-top:12px;padding-top:11px;font-family:var(--mono);font-size:11px;letter-spacing:.03em}
-.person-trend b{font-weight:500;color:#8A8AA8;margin-right:7px}
+.mix-text{font-size:13px;margin-top:9px;line-height:1.6;color:var(--fg)}
+.mix-text b{font-weight:700}
+.sep{color:var(--fg3)}
+.person-prod{font-size:12px;color:var(--fg3);margin-top:4px;font-weight:300}
+.person-conseil{margin-top:12px;padding:10px 13px;border-radius:12px;font-size:13.5px;line-height:1.5;background:var(--st-bg)}
+.person-trend{border-top:1px solid var(--line);margin-top:12px;padding-top:11px;font-family:var(--f-t);font-size:11px;letter-spacing:.03em}
+.person-trend b{font-weight:500;color:var(--fg3);margin-right:7px}
 
 /* ── MÉTHODE ────────────────────────────────────────────────────────── */
-.methode{background:var(--ms-navy);border-radius:28px;padding:34px 38px;color:var(--ms-cream);position:relative;overflow:hidden}
-.methode-glow{position:absolute;right:-140px;top:-140px;width:420px;height:420px;border-radius:50%;background:var(--ms-violet);filter:blur(130px);opacity:.55}
+.methode{background:var(--surf);border:1px solid var(--line);border-radius:28px;padding:34px 38px;position:relative;overflow:hidden}
+.methode-glow{position:absolute;right:-140px;top:-140px;width:420px;height:420px;border-radius:50%;background:var(--second);filter:blur(130px);opacity:calc(.2*var(--glow))}
 .methode-in{position:relative}
 .methode-top{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap;margin-bottom:20px}
-.methode-title{font-size:30px;font-weight:700;letter-spacing:-.035em;color:#fff}
-.methode-sub{flex:1;min-width:220px;font-size:14.5px;line-height:1.55;color:var(--ms-ink-soft);font-weight:300}
-.methode-config{flex-shrink:0;padding:9px 15px;border-radius:12px;background:rgba(242,238,233,.08);border:1px solid rgba(242,238,233,.16);font-size:12.5px;color:var(--ms-ink-soft)}
-.methode-steps ol{margin:0 0 12px;padding-left:20px;color:var(--ms-ink-soft);font-size:14px;line-height:1.75;font-weight:300}
-.methode-steps strong{color:#fff;font-weight:600}
-.methode-ref{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#8A8AB8}
-.methode-ref a{color:var(--ms-mint)}
-.prompt-lbl{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ms-mint);margin:20px 0 10px}
+.methode-title{font-family:var(--f-d);font-size:30px;font-weight:600;letter-spacing:-.025em}
+.methode-sub{flex:1;min-width:220px;font-size:14.5px;line-height:1.55;color:var(--fg2);font-weight:300}
+.methode-config{flex-shrink:0;padding:9px 15px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);font-size:12.5px;color:var(--fg2)}
+.methode-config strong{color:var(--third)}
+.methode-steps ol{margin:0 0 12px;padding-left:20px;color:var(--fg2);font-size:14px;line-height:1.75;font-weight:300}
+.methode-steps strong{color:var(--fg);font-weight:600}
+.methode-ref{font-family:var(--f-t);font-size:11px;letter-spacing:.06em;color:var(--fg3)}
+.prompt-lbl{font-family:var(--f-t);font-size:11px;letter-spacing:.14em;color:var(--third);margin:20px 0 10px}
 .prompt-box{position:relative}
-.prompt-box pre{background:rgba(0,0,0,.35);border:1px solid rgba(242,238,233,.12);border-radius:14px;padding:16px 18px;font-family:'Jost',system-ui,sans-serif;font-size:13px;color:var(--ms-violet-100);line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;max-height:330px;overflow:auto}
-.prompt-copy{position:absolute;top:12px;right:12px;padding:7px 15px;border-radius:999px;border:none;background:var(--ms-mint);color:var(--ms-navy);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .25s var(--ease),opacity .2s}
+.prompt-box pre{background:var(--surf2);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-family:var(--f-b);font-size:13px;color:var(--fg);line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;max-height:330px;overflow:auto}
+.prompt-copy{position:absolute;top:12px;right:12px;padding:7px 15px;border-radius:999px;border:none;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .25s var(--ease),opacity .2s}
 .prompt-copy:hover{transform:translateY(-2px)}
-
-/* ── FOOTER ─────────────────────────────────────────────────────────── */
-.mint-rule{height:6px;background:var(--ms-mint)}
-footer{background:var(--ms-deep);padding:26px 48px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-footer span{color:var(--ms-mint);font-weight:600;font-size:15px}
-footer img{height:20px;width:auto;display:block;opacity:.85}
 
 /* ── RESPONSIVE ─────────────────────────────────────────────────────── */
 @media(max-width:1080px){
   .people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi-row,.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero h1{font-size:46px}
 }
 @media(max-width:860px){
-  .nav{padding:10px 16px;gap:12px;flex-wrap:wrap}
-  .nav-brand{flex-grow:1}
-  .nav-tag{display:none}
-  .nav-links{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding-bottom:3px;scrollbar-width:none}
-  .nav-links::-webkit-scrollbar{display:none}
-  .nav-link{white-space:nowrap;font-size:14px}
-  .hero{padding:40px 20px 44px}
-  .hero h1{font-size:36px}
-  main{padding:28px 20px 40px;gap:30px}
   .people-grid,.kpi-row,.guide-grid{grid-template-columns:1fr}
   .mix-wrap,.methode{padding:22px 18px}
   .mix-bar{height:48px}
   .mix-seg{font-size:13px;padding-left:10px}
   .methode-title{font-size:23px}
+  .sec-label{font-size:24px}
 }
 </style>
 </head>
 <body>
 <script src="auth.js"></script>
+<div class="bgrid" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <nav class="nav">
   <a href="index.html" class="nav-brand">
@@ -193,16 +157,17 @@ footer img{height:20px;width:auto;display:block;opacity:.85}
     <a href="actu.html" class="nav-link">L'actu</a>
   </div>
   <span class="nav-tag">Scaling Infinity</span>
+  <button id="theme" type="button" aria-label="Changer de thème" title="Changer de thème">
+    <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+    <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.3 8.3 0 1 0 10.5 10.5z"/></svg>
+  </button>
 </nav>
 
 <div class="hero">
-  <div class="hero-grid"></div>
-  <div class="hero-glow"></div>
-  <div class="hero-scan"></div>
   <div class="hero-inner">
-    <span class="hero-pill rise">Optimisation · S2 2026</span>
-    <h1 class="rise rise-1">Mix de modèles<br>&amp; calibrage</h1>
-    <p class="rise rise-2">129 000 requêtes analysées sur le S2. Qui sur-utilise Opus, qui pourrait basculer sur Haiku ? Un point par personne avec le conseil.</p>
+    <p class="kick" data-rv><i></i>Optimisation · S2 2026</p>
+    <h1 data-rv>Mix de modèles<br>&amp; calibrage</h1>
+    <p data-rv>129 000 requêtes analysées sur le S2. Qui sur-utilise Opus, qui pourrait basculer sur Haiku ? Un point par personne avec le conseil.</p>
   </div>
 </div>
 
@@ -210,11 +175,11 @@ footer img{height:20px;width:auto;display:block;opacity:.85}
 
   <!-- SECTION 1 : VUE GLOBALE -->
   <section>
-    <div class="sec-head">
+    <div class="sec-head" data-rv>
       <span class="sec-label">Vue d'ensemble · 9 juin → 7 sept. 2026</span>
       <span class="sec-meta">14 AdOps · cumul S2</span>
     </div>
-    <div class="kpi-row">
+    <div class="kpi-row" data-rv>
       <div class="kpi-tile">
         <div class="kpi-value">129k</div>
         <div class="kpi-label">requêtes totales</div>
@@ -234,19 +199,19 @@ footer img{height:20px;width:auto;display:block;opacity:.85}
       </div>
     </div>
 
-    <div class="mix-wrap">
+    <div class="mix-wrap" data-rv>
       <div class="mix-lbl">MIX GLOBAL DES MODÈLES · S2 2026</div>
       <div class="mix-bar">
-        <div class="mix-seg" style="flex:67;background:var(--c-sonnet);color:#fff">Sonnet 67%</div>
-        <div class="mix-seg" style="flex:25;background:var(--c-opus);color:#2B0800">Opus 25%</div>
-        <div class="mix-seg" style="flex:5;background:var(--c-haiku)"></div>
-        <div class="mix-seg" style="flex:3;background:var(--c-fable)"></div>
+        <div class="mix-seg" style="flex:67" data-serie="sonnet">Sonnet 67%</div>
+        <div class="mix-seg" style="flex:25" data-serie="opus">Opus 25%</div>
+        <div class="mix-seg" style="flex:5" data-serie="haiku"></div>
+        <div class="mix-seg" style="flex:3" data-serie="fable"></div>
       </div>
       <div class="mix-legend">
-        <div class="mix-li"><div class="mix-dot" style="background:var(--c-sonnet)"></div>Sonnet · 67%</div>
-        <div class="mix-li"><div class="mix-dot" style="background:var(--c-opus)"></div>Opus · 25%</div>
-        <div class="mix-li"><div class="mix-dot" style="background:var(--c-haiku)"></div>Haiku · 5%</div>
-        <div class="mix-li"><div class="mix-dot" style="background:var(--c-fable)"></div>Fable · 3%</div>
+        <div class="mix-li"><div class="mix-dot" data-serie="sonnet"></div>Sonnet · 67%</div>
+        <div class="mix-li"><div class="mix-dot" data-serie="opus"></div>Opus · 25%</div>
+        <div class="mix-li"><div class="mix-dot" data-serie="haiku"></div>Haiku · 5%</div>
+        <div class="mix-li"><div class="mix-dot" data-serie="fable"></div>Fable · 3%</div>
       </div>
       <div class="mix-note">Le coût n'est pas exhaustif : Claude Design = 0 $ et une partie de Chat/Claude Code est incluse dans le siège. Se fier au mix de modèles plus qu'au coût.</div>
     </div>
@@ -254,28 +219,28 @@ footer img{height:20px;width:auto;display:block;opacity:.85}
 
   <!-- SECTION 2 : GUIDE -->
   <section>
-    <div class="sec-head">
+    <div class="sec-head" data-rv>
       <span class="sec-label">Le guide du bon modèle</span>
       <span class="sec-meta">Quel modèle pour quelle tâche</span>
     </div>
-    <div class="guide-grid">
+    <div class="guide-grid" data-rv>
       <div class="guide-card">
-        <div class="guide-rule" style="background:var(--c-haiku)"></div>
+        <div class="guide-rule" data-serie="haiku"></div>
         <div class="guide-head"><span class="guide-badge">Haiku</span><span class="guide-model">Le léger</span></div>
         <div class="guide-usage">Tâches légères &amp; répétitives : reformulation de mails, tri, extraction simple, réponses courtes.</div>
       </div>
       <div class="guide-card">
-        <div class="guide-rule" style="background:var(--c-sonnet)"></div>
+        <div class="guide-rule" data-serie="sonnet"></div>
         <div class="guide-head"><span class="guide-badge">Sonnet</span><span class="guide-model">Le défaut</span></div>
         <div class="guide-usage">Le défaut AdOps : rapport, bilan, analyse de perf, recap, recherche de data.</div>
       </div>
       <div class="guide-card">
-        <div class="guide-rule" style="background:var(--c-opus)"></div>
+        <div class="guide-rule" data-serie="opus"></div>
         <div class="guide-head"><span class="guide-badge">Opus</span><span class="guide-model">Le lourd</span></div>
         <div class="guide-usage">Raisonnement lourd, refonte, gros multi-étapes, orchestration complexe d'outils.</div>
       </div>
       <div class="guide-card">
-        <div class="guide-rule" style="background:var(--c-fable)"></div>
+        <div class="guide-rule" data-serie="fable"></div>
         <div class="guide-head"><span class="guide-badge">Fable</span><span class="guide-model">Le créatif</span></div>
         <div class="guide-usage">Usages ultra-légers / créatifs très simples. Éviter pour l'analyse et le motion design.</div>
       </div>
@@ -284,30 +249,30 @@ footer img{height:20px;width:auto;display:block;opacity:.85}
 
   <!-- SECTION 3 : PAR PERSONNE -->
   <section>
-    <div class="sec-head">
+    <div class="sec-head" data-rv>
       <span class="sec-label">Par AdOps — mix de modèles, adéquation &amp; conseil</span>
       <span class="sec-meta">9 juin → 7 sept. 2026 · tendance août en bas de chaque carte</span>
     </div>
     <div class="filters-row">
       <div class="filters" id="filters"></div>
-      <div class="trend-key">Tendance août : <span style="color:#B03210">▲</span> hausse · <span style="color:#0B6B4F">▼</span> baisse vs cumul S2</div>
+      <div class="trend-key">Tendance août : <span class="t-bad">▲</span> hausse · <span class="t-ok">▼</span> baisse vs cumul S2</div>
     </div>
     <div class="people-grid" id="people-grid"></div>
   </section>
 
   <!-- SECTION 4 : MÉTHODE SIDEKICK -->
   <section>
-    <div class="sec-head">
+    <div class="sec-head" data-rv>
       <span class="sec-label">La méthode équipe</span>
       <span class="sec-meta">Fable en lead · Sonnet en sidekick</span>
     </div>
-    <div class="methode">
+    <div class="methode" data-rv>
       <div class="methode-glow"></div>
       <div class="methode-in">
         <div class="methode-top">
           <div class="methode-title">Fable en lead · Sonnet en sidekick</div>
           <div class="methode-sub">Deux agents : lead (plan, ambiguïtés, revue finale) + sidekick moins cher (mécanique, volumineux). Le lead décide dynamiquement quand déléguer.</div>
-          <div class="methode-config"><strong style="color:var(--ms-mint)">Config :</strong> Fable lead · Sonnet sidekick — surtout usages agentiques (Cowork, Claude Code)</div>
+          <div class="methode-config"><strong>Config :</strong> Fable lead · Sonnet sidekick — surtout usages agentiques (Cowork, Claude Code)</div>
         </div>
         <div class="methode-steps">
           <ol>
@@ -353,6 +318,7 @@ Le lead agit le moins possible et ne lit que ce qui est strictement nécessaire.
 5. Escalade : si le sidekick bloque, produit un résultat douteux ou signale une ambiguïté, le lead reprend la main sur ce point précis plutôt que de relancer à l'identique.
 6. Vérification : toute production issue du sidekick passe par une revue du lead (cohérence, exactitude, respect du besoin) avant livraison.
 7. Ne mentionne la mécanique lead/sidekick à l'utilisateur que si c'est utile (ex. justifier un délai ou un choix) ; sinon livre directement.</pre>
+
             <button class="prompt-copy" type="button" onclick="copyPrompt(this)">Copier</button>
           </div>
         </div>
@@ -362,17 +328,14 @@ Le lead agit le moins possible et ne lit que ce qui est strictement nécessaire.
 
 </main>
 
-<div class="mint-rule"></div>
 <footer>
   <span>On avance ensemble</span>
   <img src="assets/logo-mobsuccess-white.png" alt="Mobsuccess">
 </footer>
 
 <script src="lang.js"></script>
+<script src="theme.js"></script>
 <script>
-/* Couleurs de séries — mêmes valeurs que les variables CSS. */
-const COLORS = {sonnet:'#5C2EFD',opus:'#FF481E',haiku:'#00C99C',fable:'#2E7FD6'};
-const INIT_COLORS = ['#5C2EFD','#FF481E','#00C99C','#4A1FE0','#C73000','#00534F'];
 const PHOTO_MAP = {
   'Yannis':'yannis','Olivier Ta':'olivier','Noura':'noura','Stéphanie':'stephanie',
   'Eric':'eric','Steeve':'steeve','Alphonse':'alphonse','Emeric':'emeric',
@@ -447,38 +410,36 @@ const AOUT = {};
 DATA.comparaison.forEach(d => AOUT[d.name] = d);
 
 /* Les trois états d'adéquation. La pastille ne porte jamais l'info seule :
-   elle est toujours accompagnée du mot. */
+   elle est toujours accompagnée du mot. Les couleurs vivent dans les classes
+   .st-* (jetons --ok / --warn / --bad), pas ici. */
 const ETATS = {
-  '🔴': {id:'corriger',  mot:'À CORRIGER',     dot:'#FF481E', bg:'rgba(255,72,30,.05)',  border:'#FFBFB0', conseil:'rgba(255,72,30,.09)',  encre:'#B03210'},
-  '🟠': {id:'surveiller',mot:'À SURVEILLER',   dot:'#E6A000', bg:'rgba(230,160,0,.05)',  border:'#FFE09A', conseil:'rgba(230,160,0,.11)',  encre:'#8A5A00'},
-  '🟢': {id:'bon',       mot:'BON CALIBRAGE',  dot:'#00C99C', bg:'rgba(0,201,156,.05)',  border:'#A8EEE0', conseil:'rgba(0,201,156,.11)',  encre:'#0B6B4F'}
+  '🔴': {id:'corriger',  mot:'À CORRIGER'},
+  '🟠': {id:'surveiller',mot:'À SURVEILLER'},
+  '🟢': {id:'bon',       mot:'BON CALIBRAGE'}
 };
 
 let filtre = 'tous';
+let premier = true;
 
 function fmtNum(n) {
   return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 }
 
-function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
+/* Avatars sans photo : teinte prise dans les 4 familles de la palette. */
 function initColor(name) {
-  return INIT_COLORS[name.charCodeAt(0) % INIT_COLORS.length];
+  const fam = Cockpit.pal().fam;
+  return fam[name.charCodeAt(0) % fam.length];
 }
 
 function fmtDelta(model, current, delta) {
-  if (delta === 0) return `<span style="color:#A09CB0">${model} ${current}% =</span>`;
+  if (delta === 0) return `<span class="t-eq">${model} ${current}% =</span>`;
   const abs = Math.abs(delta);
   if (delta > 0) {
-    const color = model === 'Opus' ? '#B03210' : '#0B6B4F';
-    return `<span style="color:${color}">${model} ${current}% ▲+${abs}</span>`;
+    const cls = model === 'Opus' ? 't-bad' : 't-ok';
+    return `<span class="${cls}">${model} ${current}% ▲+${abs}</span>`;
   }
-  const color = model === 'Opus' ? '#0B6B4F' : '#8A5A00';
-  return `<span style="color:${color}">${model} ${current}% ▼${abs}</span>`;
+  const cls = model === 'Opus' ? 't-ok' : 't-warn';
+  return `<span class="${cls}">${model} ${current}% ▼${abs}</span>`;
 }
 
 function renderFilters() {
@@ -486,16 +447,14 @@ function renderFilters() {
   Object.values(ETATS).forEach(e => { compte[e.id] = 0; });
   DATA.reference.forEach(p => { compte[ETATS[p.adeq].id]++; });
 
-  const defs = [{id:'tous', mot:'TOUS', dot:null}]
-    .concat(['🔴','🟠','🟢'].map(k => ({id: ETATS[k].id, mot: ETATS[k].mot, dot: ETATS[k].dot})));
+  const defs = [{id:'tous', mot:'TOUS', dot:false}]
+    .concat(['🔴','🟠','🟢'].map(k => ({id: ETATS[k].id, mot: ETATS[k].mot, dot: true})));
 
   document.getElementById('filters').innerHTML = defs.map(d => {
     const actif = filtre === d.id;
-    const style = actif
-      ? 'background:#000050;color:#00F5BE;border:1px solid #000050'
-      : 'background:#fff;color:#3A3A78;border:1px solid rgba(0,0,80,.18)';
-    const dot = d.dot ? `<i style="background:${d.dot}"></i>` : '';
-    return `<button type="button" class="filter" style="${style}" data-f="${d.id}" aria-pressed="${actif}">${dot}${d.mot} ${compte[d.id]}</button>`;
+    const cls = 'filter' + (d.dot ? ' st-' + d.id : '') + (actif ? ' on' : '');
+    const dot = d.dot ? '<i></i>' : '';
+    return `<button type="button" class="${cls}" data-f="${d.id}" aria-pressed="${actif}">${dot}${d.mot} ${compte[d.id]}</button>`;
   }).join('');
 
   document.querySelectorAll('#filters .filter').forEach(b => {
@@ -504,6 +463,7 @@ function renderFilters() {
 }
 
 function renderCards() {
+  const S = Cockpit.pal().serie;
   const grid = document.getElementById('people-grid');
   const liste = DATA.reference.filter(p => filtre === 'tous' || ETATS[p.adeq].id === filtre);
 
@@ -513,18 +473,19 @@ function renderCards() {
     const a = AOUT[p.name];
 
     const avImg = slug
-      ? `<img class="person-av" src="photos/${slug}.jpg" alt="${esc(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+      ? `<img class="person-av" src="photos/${slug}.jpg" alt="${Cockpit.esc(p.name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
       : '';
-    const avInit = `<div class="person-av-init" style="background:${initColor(p.name)};display:${slug ? 'none' : 'flex'}">${esc(p.name[0])}</div>`;
+    const avInit = `<div class="person-av-init" style="background:${initColor(p.name)};display:${slug ? 'none' : 'flex'}">${Cockpit.esc(p.name[0])}</div>`;
 
     const bar = Object.entries(p.mix).filter(([, v]) => v > 0)
-      .map(([k, v]) => `<div class="model-seg" style="flex:${v};background:${COLORS[k]}" title="${k} : ${v} %"></div>`).join('');
+      .map(([k, v]) => `<div class="model-seg" style="flex:${v};background:${S[k]}" title="${k} : ${v} %"></div>`).join('');
 
+    /* Le chiffre porte la teinte de série, le libellé reste en encre. */
     const mixText = Object.entries(p.mix).filter(([, v]) => v > 0)
-      .map(([k, v]) => `<span style="color:${COLORS[k]};font-weight:600">${v}% ${k[0].toUpperCase() + k.slice(1)}</span>`)
-      .join('<span style="color:#C8C4BC"> · </span>');
+      .map(([k, v]) => `<span><b style="color:${S[k]}">${v}%</b> ${k[0].toUpperCase() + k.slice(1)}</span>`)
+      .join('<span class="sep"> · </span>');
 
-    const produitsText = p.produits.map(([name, pct]) => `${esc(name)} ${pct}%`).join(' · ');
+    const produitsText = p.produits.map(([name, pct]) => `${Cockpit.esc(name)} ${pct}%`).join(' · ');
 
     const statsLine = [
       `${fmtNum(p.req)} req`,
@@ -537,21 +498,21 @@ function renderCards() {
       trendHtml = `<div class="person-trend"><b>août 2026</b>${[
         fmtDelta('Opus', a.mix.opus, a.mix.opus - p.mix.opus),
         fmtDelta('Haiku', a.mix.haiku, a.mix.haiku - p.mix.haiku),
-        `<span style="color:#6E6E92">${fmtNum(a.req)} req</span>`
-      ].join('<span style="color:#C8C4BC"> · </span>')}</div>`;
+        `<span class="t-eq">${fmtNum(a.req)} req</span>`
+      ].join('<span class="sep"> · </span>')}</div>`;
     }
 
-    return `<div class="person-card" style="border:1.5px solid ${e.border};background:${e.bg}">
+    return `<div class="person-card st-${e.id}">
   <div class="person-top">
     ${avImg}${avInit}
-    <div class="person-name">${esc(p.name)}</div>
-    <span class="person-flag" style="background:${e.conseil};color:${e.encre}"><i style="background:${e.dot}"></i>${e.mot}</span>
+    <div class="person-name">${Cockpit.esc(p.name)}</div>
+    <span class="person-flag"><i></i>${e.mot}</span>
   </div>
   <div class="person-stats">${statsLine}</div>
   <div class="model-bar">${bar}</div>
   <div class="mix-text">${mixText}</div>
   <div class="person-prod">Produits : ${produitsText}</div>
-  <div class="person-conseil" style="background:${e.conseil}">${esc(p.conseil)}</div>
+  <div class="person-conseil">${Cockpit.esc(p.conseil)}</div>
   ${trendHtml}
 </div>`;
   }).join('');
@@ -560,8 +521,22 @@ function renderCards() {
   if (window.iadopsLang) window.iadopsLang.refresh();
 }
 
-renderFilters();
-renderCards();
+/* Les teintes de séries sont en style inline : elles ne suivent pas les
+   variables CSS. paint() est donc rejouée à chaque bascule de thème.
+   `filtre` est un état de module : il survit au repeint. */
+function paint() {
+  const S = Cockpit.pal().serie;
+  document.querySelectorAll('[data-serie]').forEach(el => {
+    el.style.background = S[el.getAttribute('data-serie')];
+  });
+  renderFilters();
+  renderCards();
+  if (premier) Cockpit.watchAll();
+  premier = false;
+}
+
+paint();
+Cockpit.onTheme(paint);
 
 function copyPrompt(btn) {
   const text = document.getElementById('prompt-text').textContent;

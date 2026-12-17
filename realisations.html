@@ -4,96 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
 <title>Réalisations — Cockpit iAdOps</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<script>
+/* Thème posé avant le premier rendu, sinon la page clignote au chargement. */
+(function () {
+  var t; try { t = localStorage.getItem('iadops-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark')
+    t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<link rel="stylesheet" href="theme.css">
 <style>
+/* Style propre aux réalisations. Le socle (jetons, nav, fond, boutons,
+   en-têtes, pied de page, ticker) vit dans theme.css.
+   Le contenu du corps de page porte encore des styles en ligne (--ms-* et teintes
+   fixes) : on les rebranche ici sur les jetons, sans toucher au HTML. */
+
 :root{
-  --ms-navy:#000050;--ms-cream:#F2EEE9;--ms-violet:#5C2EFD;--ms-mint:#00F5BE;
-  --ms-orange:#FF481E;--ms-navy-700:#0A0A6E;--ms-violet-700:#4A1FE0;
-  --ms-violet-100:#E4E1FE;--ms-mint-700:#00C99C;--ms-mint-100:#D6FCF1;
-  --ms-cream-200:#E7E2DA;--ms-cream-300:#DAD4C9;
-  --ms-deep:#00002E;--ms-ink-dim:#A9A9E0;--ms-ink-soft:#C9C9EC;
-  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --ease:cubic-bezier(.2,.8,.2,1);
+  --ms-navy:var(--fg);--ms-mint:var(--accent);--ms-mint-100:var(--ok-bg);
+  --ms-violet-100:color-mix(in srgb,var(--second) 16%,transparent);--ms-violet-700:var(--second);
 }
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Jost',system-ui,sans-serif;background:var(--ms-cream);color:var(--ms-navy);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-a{color:var(--ms-violet);text-decoration:none}
-h1,h2,h3,h4,h5,p,li,td,th,span,div,a,button{color:inherit}
-
-/* ── MOTION ─────────────────────────────────────────────────────────── */
 @keyframes msFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes scanline{0%{transform:translateY(0);opacity:0}8%{opacity:.7}100%{transform:translateY(300px);opacity:0}}
-.rise{animation:rise .9s var(--ease) both}
-.rise-1{animation-delay:.08s}.rise-2{animation-delay:.16s}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ── NAV ────────────────────────────────────────────────────────────── */
-.nav{background:var(--ms-deep);padding:13px 40px;display:flex;align-items:center;gap:26px;position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(242,238,233,.12)}
-.nav-brand{display:flex;align-items:center;gap:14px;text-decoration:none;flex-shrink:0}
-.nav-brand img{height:22px;width:auto;display:block}
-.nav-sep{width:1px;height:20px;background:#3A3A78;display:block}
-.nav-title{color:#fff;font-size:16px;font-weight:600}
-.nav-links{display:flex;align-items:center;gap:26px;flex-grow:1;flex-wrap:wrap}
-.nav-link{position:relative;color:var(--ms-ink-dim);font-size:15px;font-weight:500;transition:color .25s}
-.nav-link:hover{color:#fff}
-.nav-link::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:2px;background:var(--ms-mint);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
-.nav-link:hover::after,.nav-link.is-active::after{transform:scaleX(1)}
-.nav-link.is-active{color:#fff;font-weight:600}
-.nav-tag{color:var(--ms-mint);font-size:13px;font-weight:600;flex-shrink:0}
+/* ── hero ───────────────────────────────────────────────────────────── */
+.hero p{max-width:720px}
 
-/* ── HERO ───────────────────────────────────────────────────────────── */
-.hero{background:var(--ms-navy);color:var(--ms-cream);padding:56px 40px 60px;position:relative;overflow:hidden}
-.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(242,238,233,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(242,238,233,.055) 1px,transparent 1px);background-size:80px 80px}
-.hero-glow{position:absolute;left:-170px;top:-160px;width:480px;height:480px;border-radius:50%;background:var(--ms-violet);filter:blur(140px);opacity:.5}
-.hero-scan{position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(0,245,190,.55),transparent);animation:scanline 7s linear infinite}
-.hero-inner{max-width:1180px;margin:0 auto;position:relative}
-.hero-pill{display:inline-flex;align-items:center;padding:7px 16px;border-radius:999px;background:rgba(0,245,190,.12);border:1px solid rgba(0,245,190,.3);color:var(--ms-mint);font-size:13px;font-weight:600;font-family:var(--mono);letter-spacing:.1em}
-.hero h1{color:#fff;font-size:62px;font-weight:800;line-height:1;margin-top:20px;letter-spacing:-.045em}
-.hero p{font-size:19px;line-height:1.5;color:var(--ms-ink-soft);margin-top:18px;max-width:720px;font-weight:300}
+/* ── sections ───────────────────────────────────────────────────────── */
+.sec-head{align-items:baseline;border-top:1px solid var(--line);padding-top:18px;margin-bottom:24px}
+.sec-label{font-family:var(--f-d);font-weight:600;font-size:36px;line-height:1.1;letter-spacing:-.028em;color:var(--fg)}
+.sec-meta{max-width:420px}
 
-/* ── BANDEAU CLIENTS ────────────────────────────────────────────────── */
-.ticker{height:56px;overflow:hidden;background:var(--ms-mint);display:flex;align-items:center}
-.ticker-track{display:flex;width:200%;animation:marquee 38s linear infinite}
-.ticker-half{display:flex;align-items:center;gap:44px;width:50%;flex-shrink:0;padding-right:44px}
-.ticker-half b{font-size:20px;font-weight:700;letter-spacing:-.03em;color:var(--ms-navy);white-space:nowrap;opacity:.72}
+/* ── cartes ─────────────────────────────────────────────────────────── */
+.card,.tool-card,.diffusion-card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .4s var(--ease),box-shadow .4s,border-color .4s}
+.card:hover,.tool-card:hover,.diffusion-card:hover{transform:translateY(-6px);box-shadow:0 22px 44px -28px var(--accent);border-color:var(--accent)}
+.card-tag{padding:5px 12px;border-radius:999px;font-family:var(--f-t);font-size:10px;letter-spacing:.08em;font-weight:500;display:inline-block;background:var(--surf2);color:var(--fg2)}
+.card h3,.tool-card h3{font-family:var(--f-d);font-size:20px;font-weight:600;margin-top:14px;line-height:1.18;letter-spacing:-.02em;color:var(--fg)}
+.card p,.tool-card p{font-size:14px;color:var(--fg2);margin-top:9px;line-height:1.55;font-weight:300}
+.card-author{font-family:var(--f-t);font-size:10.5px;letter-spacing:.06em;color:var(--second);font-weight:500;margin-top:12px}
+.pdf-link{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 15px;border-radius:999px;background:transparent;border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--fg);transition:transform .3s var(--ease),background .3s,border-color .3s,color .3s}
+.pdf-link:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:translateY(-2px)}
 
-/* ── MAIN & SECTIONS ────────────────────────────────────────────────── */
-main{max-width:1180px;margin:0 auto;padding:40px 40px 56px;display:flex;flex-direction:column;gap:40px}
-.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-top:4px solid var(--ms-mint);padding-top:10px;margin-bottom:20px;flex-wrap:wrap}
-.sec-label{color:var(--ms-violet);font-size:13px;font-weight:600;letter-spacing:.1em}
-.sec-meta{color:#6E6E92;font-size:13px}
-
-/* ── CARTES ─────────────────────────────────────────────────────────── */
-.card,.tool-card,.diffusion-card{background:#fff;border:1px solid var(--ms-cream-200);border-radius:22px;padding:24px;transition:transform .4s var(--ease),box-shadow .4s,border-color .4s}
-.card:hover,.tool-card:hover,.diffusion-card:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(0,0,80,.1);border-color:var(--ms-cream-300)}
-.card-tag{padding:5px 12px;border-radius:999px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;font-weight:500;display:inline-block}
-.card h3,.tool-card h3{font-size:20px;font-weight:700;margin-top:14px;line-height:1.18;letter-spacing:-.025em}
-.card p,.tool-card p{font-size:14px;color:#3B3B6B;margin-top:9px;line-height:1.55;font-weight:300}
-.card-author{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ms-violet-700);font-weight:500;margin-top:12px}
-.pdf-link{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 15px;border-radius:999px;background:var(--ms-cream);border:1px solid var(--ms-cream-200);font-size:12.5px;font-weight:600;color:var(--ms-navy);transition:transform .3s var(--ease),background .3s,border-color .3s,color .3s}
-.pdf-link:hover{background:var(--ms-navy);border-color:var(--ms-navy);color:var(--ms-mint);transform:translateY(-2px)}
-
-/* ── BLOCS SOMBRES ET COLORÉS ───────────────────────────────────────── */
-.bilan-hero,.tools-hero{background:var(--ms-deep);border-radius:22px;padding:28px 30px;color:var(--ms-cream);position:relative;overflow:hidden;transition:transform .4s var(--ease)}
+/* ── blocs mis en avant ─────────────────────────────────────────────── */
+.bilan-hero,.tools-hero{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:28px 30px;color:var(--fg);position:relative;overflow:hidden;transition:transform .4s var(--ease),border-color .4s}
 .bilan-hero{grid-column:span 2}
 .tools-hero{display:flex;flex-direction:column;gap:10px}
-.bilan-hero:hover,.tools-hero:hover{transform:translateY(-8px)}
-.bilan-hero::after,.tools-hero::after{content:"";position:absolute;right:-110px;top:-110px;width:300px;height:300px;border-radius:50%;background:var(--ms-violet);filter:blur(90px);opacity:.45;pointer-events:none}
+.bilan-hero:hover,.tools-hero:hover{transform:translateY(-6px);border-color:var(--accent)}
+.bilan-hero::after,.tools-hero::after{content:"";position:absolute;right:-110px;top:-110px;width:300px;height:300px;border-radius:50%;background:var(--second);filter:blur(90px);opacity:calc(.4*var(--glow));pointer-events:none}
 .bilan-hero>*,.tools-hero>*{position:relative;z-index:1}
-.bilan-hero .pdf-link,.tools-hero .pdf-link{background:rgba(242,238,233,.1);border-color:rgba(242,238,233,.22);color:var(--ms-cream)}
-.bilan-hero .pdf-link:hover,.tools-hero .pdf-link:hover{background:var(--ms-mint);border-color:var(--ms-mint);color:var(--ms-navy)}
-.cockpit-violet{background:var(--ms-violet);border-radius:22px;padding:26px 28px;color:#fff;transition:transform .4s var(--ease)}
-.cockpit-violet:hover{transform:translateY(-8px)}
-.cockpit-violet .card-tag{background:rgba(255,255,255,.2);color:#fff}
-.tool-link{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:9px 20px;border-radius:999px;background:var(--ms-mint);color:var(--ms-navy);font-size:13px;font-weight:700;transition:transform .3s var(--ease),box-shadow .3s}
-.tool-link:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(0,245,190,.32);color:var(--ms-navy)}
+.bilan-hero .pdf-link,.tools-hero .pdf-link{background:color-mix(in srgb,var(--fg) 10%,transparent);border-color:var(--line);color:var(--fg)}
+.bilan-hero .pdf-link:hover,.tools-hero .pdf-link:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.cockpit-violet{background:var(--second);border-radius:20px;padding:26px 28px;color:var(--chip-ink);transition:transform .4s var(--ease)}
+.cockpit-violet:hover{transform:translateY(-6px)}
+.cockpit-violet .card-tag{background:color-mix(in srgb,var(--chip-ink) 18%,transparent);color:var(--chip-ink)}
+.tool-link{display:inline-flex;align-items:center;gap:8px;margin-top:16px;padding:9px 20px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:13px;font-weight:700;transition:transform .3s var(--ease),box-shadow .3s}
+.tool-link:hover{transform:translateY(-2px);box-shadow:0 12px 28px -10px var(--accent);color:var(--accent-ink)}
 
-/* ── GRILLES ────────────────────────────────────────────────────────── */
+
+/* ── grilles ────────────────────────────────────────────────────────── */
 .bilans-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
 .rapports-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:16px}
 .analyses-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -101,37 +73,22 @@ main{max-width:1180px;margin:0 auto;padding:40px 40px 56px;display:flex;flex-dir
 .tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .diffusion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 
-/* ── LISTES & ENCARTS ───────────────────────────────────────────────── */
+/* ── listes & encarts ───────────────────────────────────────────────── */
 .comptes-list{display:flex;flex-wrap:wrap;gap:9px}
-.compte-pill{padding:9px 19px;border-radius:999px;background:#fff;border:1px solid var(--ms-cream-200);font-size:14.5px;font-weight:500;transition:transform .3s var(--ease),background .3s,color .3s,border-color .3s}
-.compte-pill:hover{transform:translateY(-3px);background:var(--ms-navy);border-color:var(--ms-navy);color:var(--ms-mint)}
-.double-benefit{background:var(--ms-mint-100);border:1px solid rgba(0,201,156,.3);border-radius:18px;padding:18px 22px;margin-top:16px;font-size:14.5px;color:#00534F;line-height:1.55}
-.diffusion-card h3{font-size:19px;font-weight:700;line-height:1.2;letter-spacing:-.025em}
+.compte-pill{padding:9px 19px;border-radius:999px;background:var(--surf);border:1px solid var(--line);font-size:14.5px;font-weight:500;transition:transform .3s var(--ease),background .3s,color .3s,border-color .3s}
+.compte-pill:hover{transform:translateY(-3px);background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.double-benefit{background:var(--ok-bg);border:1px solid color-mix(in srgb,var(--ok) 32%,transparent);border-radius:18px;padding:18px 22px;margin-top:16px;font-size:14.5px;color:var(--ok);line-height:1.55}
+.diffusion-card h3{font-family:var(--f-d);font-size:19px;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:var(--fg)}
 .diffusion-card ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin-top:14px}
-.diffusion-card li{font-size:13.5px;color:#3B3B6B;line-height:1.5;font-weight:300;padding-left:14px;position:relative}
-.diffusion-card li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--ms-mint-700)}
+.diffusion-card li{font-size:13.5px;color:var(--fg2);line-height:1.5;font-weight:300;padding-left:14px;position:relative}
+.diffusion-card li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 
-/* ── FOOTER ─────────────────────────────────────────────────────────── */
-.mint-rule{height:6px;background:var(--ms-mint)}
-footer{background:var(--ms-deep);padding:26px 48px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-footer span{color:var(--ms-mint);font-weight:600;font-size:15px}
-footer img{height:20px;width:auto;display:block;opacity:.85}
-
-/* ── RESPONSIVE ─────────────────────────────────────────────────────── */
+/* ── responsive ─────────────────────────────────────────────────────── */
 @media(max-width:1080px){
   .analyses-grid,.diffusion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .hero h1{font-size:48px}
 }
 @media(max-width:860px){
-  .nav{padding:10px 16px;gap:12px;flex-wrap:wrap}
-  .nav-brand{flex-grow:1}
-  .nav-tag{display:none}
-  .nav-links{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding-bottom:3px;scrollbar-width:none}
-  .nav-links::-webkit-scrollbar{display:none}
-  .nav-link{white-space:nowrap;font-size:14px}
-  .hero{padding:40px 20px 44px}
-  .hero h1{font-size:36px}
-  main{padding:28px 20px 40px;gap:30px}
+  .sec-label{font-size:28px}
   .bilans-grid,.rapports-grid,.analyses-grid,.cockpits-grid,.tools-grid,.diffusion-grid{grid-template-columns:1fr}
   .bilan-hero{grid-column:auto}
   .bilan-hero,.tools-hero,.cockpit-violet{padding:22px 20px}
@@ -140,6 +97,8 @@ footer img{height:20px;width:auto;display:block;opacity:.85}
 </head>
 <body>
 <script src="auth.js"></script>
+<div class="bgrid" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <nav class="nav">
   <a href="index.html" class="nav-brand">
@@ -155,18 +114,19 @@ footer img{height:20px;width:auto;display:block;opacity:.85}
     <a href="actu.html" class="nav-link">L'actu</a>
   </div>
   <span class="nav-tag">Scaling Infinity</span>
+  <button id="theme" type="button" aria-label="Changer de thème" title="Changer de thème">
+    <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>
+    <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.3 8.3 0 1 0 10.5 10.5z"/></svg>
+  </button>
 </nav>
 
-<div class="hero">
-  <div class="hero-grid"></div>
-  <div class="hero-glow"></div>
-  <div class="hero-scan"></div>
+<header class="hero">
   <div class="hero-inner">
-    <span class="hero-pill rise">Mai &#8594; septembre 2026</span>
-    <h1 class="rise rise-1">Les réalisations</h1>
-    <p class="rise rise-2">Ce que les AdOps ont réellement produit avec Claude : bilans clients, reporting quotidien, analyses, cockpits — avec les gains de temps mesurés.</p>
+    <p class="kick" data-rv><i></i>Mai &#8594; septembre 2026</p>
+    <h1 data-rv><span class="grad">Les réalisations</span></h1>
+    <p data-rv>Ce que les AdOps ont réellement produit avec Claude : bilans clients, reporting quotidien, analyses, cockpits — avec les gains de temps mesurés.</p>
   </div>
-</div>
+</header>
 
 <div class="ticker">
   <div class="ticker-track">
@@ -511,12 +471,47 @@ footer img{height:20px;width:auto;display:block;opacity:.85}
 
 </main>
 
-<div class="mint-rule"></div>
 <footer>
   <span>On avance ensemble</span>
   <img src="assets/logo-mobsuccess-white.png" alt="Mobsuccess">
 </footer>
 
 <script src="lang.js"></script>
+<script src="theme.js"></script>
+<script>
+/* Le contenu de cette page porte ses couleurs en attribut style, héritées
+   de l'ancienne charte. On ne réécrit pas ce HTML : on relit chaque valeur
+   via le CSSOM — normalisée, donc insensible au formatage — et on la
+   remplace par un jeton, qui suit ensuite le thème tout seul.
+   Les pastilles de marque (Snapchat, Google) gardent leurs couleurs :
+   ce sont des logos, pas de l'habillage. */
+(function () {
+  var C = function (c) { return { color: c }; }, B = function (c) { return { backgroundColor: c }; };
+  Cockpit.inkInline(document.querySelector('main'), {
+    'rgb(59,59,107)':        C('var(--fg2)'),
+    'rgb(0,83,79)':          C('var(--ok)'),
+    'rgb(199,48,0)':         C('var(--bad)'),
+    'rgba(255,72,30,0.12)':  B('var(--bad-bg)')
+  });
+  var sombre = { color: 'var(--fg)' }, doux = { color: 'var(--fg2)' },
+      voile = { backgroundColor: 'color-mix(in srgb,var(--fg) 10%,transparent)' };
+  document.querySelectorAll('.bilan-hero,.tools-hero').forEach(function (b) {
+    Cockpit.inkInline(b, {
+      'rgb(255,255,255)':       sombre,
+      'rgb(191,191,224)':       doux,
+      'rgba(255,255,255,0.14)': voile,
+      'rgba(255,255,255,0.15)': voile,
+      'rgba(255,255,255,0.18)': voile
+    });
+  });
+  document.querySelectorAll('.cockpit-violet').forEach(function (b) {
+    Cockpit.inkInline(b, {
+      'rgb(255,255,255)': C('var(--chip-ink)'),
+      'rgb(228,225,254)': C('var(--chip-ink)')
+    });
+  });
+})();
+</script>
+
 </body>
 </html>

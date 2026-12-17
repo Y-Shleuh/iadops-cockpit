@@ -217,6 +217,28 @@
     count(el, parseInt(el.getAttribute('data-count'), 10));
   });
 
+  /* ── Styles en ligne hérités ───────────────────────────────────────
+     Une partie du contenu arrive avec ses couleurs posées en attribut
+     style : il vient du cockpit ou d'une refonte précédente, et on ne
+     le réécrit pas. Les teintes de l'ancienne charte y sont donc figées,
+     et un texte blanc sur fond clair disparaîtrait.
+     On relit chaque valeur via le CSSOM — qui la rend normalisée, donc
+     insensible au formatage d'origine — et on la remplace par un jeton.
+     Le jeton suit ensuite le thème tout seul : rien à repeindre. */
+  function inkInline(scope, map) {
+    if (!scope) return;
+    var props = { color: 'color', backgroundColor: 'background-color', borderColor: 'border-color' };
+    scope.querySelectorAll('[style]').forEach(function (el) {
+      Object.keys(props).forEach(function (js) {
+        var v = el.style[js];
+        if (!v) return;
+        var key = v.replace(/\s+/g, '').toLowerCase();
+        var to = map[key] && map[key][js];
+        if (to) el.style.setProperty(props[js], to, 'important');
+      });
+    });
+  }
+
   window.Cockpit = {
     reducedMotion: RM,
     theme: theme,
@@ -226,6 +248,7 @@
     watch: watch,
     watchAll: watchAll,
     count: count,
-    onTheme: function (fn) { if (typeof fn === 'function') listeners.push(fn); }
+    onTheme: function (fn) { if (typeof fn === 'function') listeners.push(fn); },
+    inkInline: inkInline
   };
 })();
